@@ -1,3 +1,4 @@
+import 'package:expense_tracker_app/profile.dart';
 import 'package:flutter/material.dart';
 
 class Home extends StatefulWidget {
@@ -29,9 +30,14 @@ class _HomeState extends State<Home> {
               Container(
                 alignment: Alignment.topRight,
                 margin: const EdgeInsets.fromLTRB(0, 50, 20, 20),
-                child: const CircleAvatar(
-                  radius: 30,
-                  backgroundColor: Colors.blueGrey,
+                child: InkWell(
+                  onTap: (){
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => Profile()));
+                  },
+                  child: const CircleAvatar(
+                    radius: 30,
+                    backgroundColor: Colors.blueGrey,
+                  ),
                 ),
               ),
 
