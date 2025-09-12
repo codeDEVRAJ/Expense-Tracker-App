@@ -1,3 +1,4 @@
+import 'package:expense_tracker_app/Home.dart';
 import 'package:expense_tracker_app/Register.dart';
 import 'package:flutter/material.dart';
 class Login extends StatefulWidget {
@@ -64,7 +65,9 @@ class _LoginState extends State<Login> {
                   ),
                   const SizedBox(height: 25),
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home()));
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
                       shape: RoundedRectangleBorder(
