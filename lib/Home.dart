@@ -1,4 +1,5 @@
 import 'package:expense_tracker_app/profile.dart';
+import 'package:expense_tracker_app/recorder.dart';
 import 'package:flutter/material.dart';
 
 class Home extends StatefulWidget {
@@ -263,7 +264,9 @@ class _HomeState extends State<Home> {
 
                   alignment: Alignment.bottomRight,
                   child: FloatingActionButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => Recorder()));
+                    },
                     child: Icon(Icons.add, color: Colors.white , size: 40,),
                     shape: CircleBorder(),
                     backgroundColor: Colors.black,

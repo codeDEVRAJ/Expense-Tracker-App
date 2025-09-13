@@ -1,0 +1,271 @@
+import 'package:flutter/material.dart';
+
+class Recorder extends StatefulWidget {
+  const Recorder({super.key});
+
+  @override
+  State<Recorder> createState() => _RecorderState();
+}
+
+class _RecorderState extends State<Recorder> {
+  int _selectedIndex = 1; // 0 = none, 1 = expense, 2 = income
+  DateTime _selectedDate = DateTime.now();
+  final List<String> _catergories = ["Food", "Travel", "Bills", "Shopping", "Other"];
+  String _selectedCategory = "Food";
+  final List<String> _payCate = ["cash", "Online Payment", "Card", "cheque"];
+  String _PaySelecCat = "cash";
+
+  Future<void> _pickdate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && picked != _selectedDate) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Add Record"),
+        backgroundColor: Colors.white,
+      ),
+      body: Container(
+        height: MediaQuery.of(context).size.height,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.white10, Colors.white],
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    height: 70,
+                    width: MediaQuery.of(context).size.width / 2.2,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _selectedIndex = 1; // Expense selected
+                        });
+                      },
+                      icon: const Icon(
+                        Icons.arrow_upward_outlined,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      label: const Text(
+                        "Expense",
+                        style: TextStyle(fontSize: 16, color: Colors.white),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                        _selectedIndex == 1 ? Colors.blueAccent : Colors.grey,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        shadowColor: Colors.black54,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    height: 70,
+                    width: MediaQuery.of(context).size.width / 2.2,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _selectedIndex = 2; // Income selected
+                        });
+                      },
+                      icon: const Icon(
+                        Icons.arrow_downward_outlined,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      label: const Text(
+                        "Income",
+                        style: TextStyle(fontSize: 16, color: Colors.white),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                        _selectedIndex == 2 ? Colors.green : Colors.grey,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        shadowColor: Colors.black54,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              margin: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  ExpensePage()
+                ],
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget ExpensePage() {
+    return Container(
+      child: Column(
+        children: [
+          TextField(
+            decoration: InputDecoration(
+              hintText: "Name of the Thing Which you buy",
+              labelText: "Name",
+              labelStyle: const TextStyle(color: Colors.blueGrey, fontWeight: FontWeight.w600),
+              hintStyle: const TextStyle(color: Colors.grey),
+              filled: true,
+              fillColor: Colors.grey[100],
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueGrey, width: 1.5),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueGrey, width: 1.5),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
+              ),
+              prefixIcon: const Icon(Icons.description, color: Colors.blueGrey),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            decoration: InputDecoration(
+              hintText: "Price",
+              labelText: "Price",
+              labelStyle: const TextStyle(color: Colors.blueGrey, fontWeight: FontWeight.w600),
+              hintStyle: const TextStyle(color: Colors.grey),
+              filled: true,
+              fillColor: Colors.grey[100],
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueGrey, width: 1.5),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueGrey, width: 1.5),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
+              ),
+              prefixIcon: const Icon(Icons.attach_money, color: Colors.blueGrey),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.calendar_today, color: Colors.black54),
+              const SizedBox(width: 8),
+              Text(
+                "${_selectedDate.day} - ${_selectedDate.month} - ${_selectedDate.year}",
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 12),
+              ElevatedButton(
+                onPressed: () {
+                  _pickdate(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueGrey,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text("Pick A Date"),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.blueGrey, width: 1.5),
+                color: Colors.grey[100],
+              ),
+              child: DropdownButton<String>(
+                value: _selectedCategory,
+                isExpanded: true,
+                underline: const SizedBox(),
+                icon: const Icon(Icons.arrow_drop_down, color: Colors.blueGrey),
+                style: const TextStyle(color: Colors.black87, fontSize: 16),
+                items: _catergories.map((String category) {
+                  return DropdownMenuItem(
+                    value: category,
+                    child: Text(category),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    _selectedCategory = newValue!;
+                  });
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.blueGrey, width: 1.5),
+                color: Colors.grey[100],
+              ),
+              child: DropdownButton(
+                isExpanded: true,
+                underline: const SizedBox(),
+                icon: const Icon(Icons.arrow_drop_down, color: Colors.blueGrey),
+                style: const TextStyle(color: Colors.black87, fontSize: 16),
+                value: _PaySelecCat,
+                items: _payCate.map((String patcat) {
+                  return DropdownMenuItem(
+                    value: patcat,
+                    child: Text(patcat),
+                  );
+                }).toList(),
+                onChanged: (String? newValued) {
+                  setState(() {
+                    _PaySelecCat = newValued!;
+                  });
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
