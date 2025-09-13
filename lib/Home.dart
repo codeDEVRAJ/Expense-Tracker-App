@@ -15,7 +15,7 @@ class _HomeState extends State<Home> {
     return Scaffold(
       body: SingleChildScrollView(
         child: Container(
-          height: MediaQuery.of(context).size.height,
+
           width: MediaQuery.of(context).size.width,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -225,56 +225,50 @@ class _HomeState extends State<Home> {
               ),
 
               Container(
-                padding: EdgeInsets.all( 16),
-                width: MediaQuery.of(context).size.width,
-                margin: EdgeInsets.symmetric(horizontal: 12 , vertical: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.white ,
-                      Colors.green
-                    ],
-                    begin: Alignment.topLeft ,
-                    end: Alignment.bottomRight
-                  )
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Text("Recent Trnasaction " , style: TextStyle(fontSize: 18 , fontWeight: FontWeight.bold , color: Colors.black),),
-                    SizedBox(height:  10,),
-                    Text("Milk : 30", style: TextStyle(color: Colors.black , fontSize: 24 , fontWeight: FontWeight.bold),),
-                    SizedBox(height:  10,),
-                    Text("Haircut : 30", style: TextStyle(color: Colors.black , fontSize: 24 , fontWeight: FontWeight.bold),),
-                    SizedBox(height:  10,),
-                    Text("vegies : 30", style: TextStyle(color: Colors.black , fontSize: 24 , fontWeight: FontWeight.bold),),
-                    SizedBox(height:  10,),
-                    Text("water bottole : 20", style: TextStyle(color: Colors.black , fontSize: 24 , fontWeight: FontWeight.bold),)
 
 
-                  ],
-                ),
-              ) ,
+                child: ListView.builder(
+                  itemCount: 5,
+                    physics: NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    padding: EdgeInsets.all(16),
+                    itemBuilder: (context , index){
+                    return Container(
+                      margin: EdgeInsets.symmetric(horizontal: 12 , vertical: 10),
+                      padding: EdgeInsets.all(16),
+                      width: MediaQuery.of(context).size.width,
+                      height: 120,
+                      decoration: BoxDecoration(
 
-              Container(
-                margin: EdgeInsets.only(top: 70 , right: 20),
-                child: Align(
-
-                  alignment: Alignment.bottomRight,
-                  child: FloatingActionButton(
-                    onPressed: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => Recorder()));
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.white),
+                        gradient: LinearGradient(colors: [
+                          Colors.black54,
+                          Colors.lightBlueAccent
+                        ],
+                        begin: Alignment.topRight,
+                          end: Alignment.bottomLeft
+                        ),
+                        boxShadow: [BoxShadow(
+                          blurRadius: 8,
+                          spreadRadius: 17,
+                          offset: Offset(4, 6),
+                          color: Colors.black54.withOpacity(0.2),
+                        )]
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text("Milk" , style: TextStyle(color: Colors.black , fontWeight: FontWeight.bold , fontSize: 22),)
+                        ],
+                      ),
+                    );
                     },
-                    child: Icon(Icons.add, color: Colors.white , size: 40,),
-                    shape: CircleBorder(),
-                    backgroundColor: Colors.black,
-                    elevation: 3,
-                    splashColor: Colors.white,
-                  ),
-                ),
-              )
+                    ),
+              ),
+
+
 
 
 
@@ -282,7 +276,20 @@ class _HomeState extends State<Home> {
             ],
           ),
         ),
+
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(context, MaterialPageRoute(builder: (context) => Recorder()));
+        },
+        child: Icon(Icons.add, color: Colors.white, size: 40),
+        shape: CircleBorder(),
+        backgroundColor: Colors.black,
+        elevation: 3,
+        splashColor: Colors.white,
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat, // 👈 bottom-right fix
+
     );
   }
 }

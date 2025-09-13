@@ -10,6 +10,7 @@ class Recorder extends StatefulWidget {
 class _RecorderState extends State<Recorder> {
   int _selectedIndex = 1; // 0 = none, 1 = expense, 2 = income
   DateTime _selectedDate = DateTime.now();
+  DateTime _IselectDate = DateTime.now();
   final List<String> _catergories = ["Food", "Travel", "Bills", "Shopping", "Other"];
   String _selectedCategory = "Food";
   final List<String> _payCate = ["cash", "Online Payment", "Card", "cheque"];
@@ -25,6 +26,17 @@ class _RecorderState extends State<Recorder> {
     if (picked != null && picked != _selectedDate) {
       setState(() {
         _selectedDate = picked;
+      });
+    }
+  }
+
+  Future<void> _iPickedDate(BuildContext context) async{
+    final DateTime? Ipicked = await showDatePicker(context: context,
+        initialDate: _IselectDate,
+        firstDate: DateTime(2000), lastDate: DateTime(2100));
+    if(Ipicked != null && Ipicked != _IselectDate){
+      setState(() {
+        _IselectDate = Ipicked;
       });
     }
   }
@@ -58,7 +70,8 @@ class _RecorderState extends State<Recorder> {
                     child: ElevatedButton.icon(
                       onPressed: () {
                         setState(() {
-                          _selectedIndex = 1; // Expense selected
+                          _selectedIndex = 1;// Expense selected
+
                         });
                       },
                       icon: const Icon(
@@ -88,7 +101,7 @@ class _RecorderState extends State<Recorder> {
                     child: ElevatedButton.icon(
                       onPressed: () {
                         setState(() {
-                          _selectedIndex = 2; // Income selected
+                          _selectedIndex = 2;// Income selected
                         });
                       },
                       icon: const Icon(
@@ -118,8 +131,8 @@ class _RecorderState extends State<Recorder> {
               margin: const EdgeInsets.all(12),
               child: Column(
                 children: [
-                  ExpensePage()
-                ],
+                  _getPage()
+              ],
               ),
             )
           ],
@@ -127,6 +140,16 @@ class _RecorderState extends State<Recorder> {
       ),
     );
   }
+
+  Widget _getPage(){
+    if(_selectedIndex == 1) {
+      return ExpensePage();
+    }else{
+      return incomePage();
+    }
+  }
+
+
 
   Widget ExpensePage() {
     return Container(
@@ -176,7 +199,7 @@ class _RecorderState extends State<Recorder> {
                 borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
               ),
-              prefixIcon: const Icon(Icons.attach_money, color: Colors.blueGrey),
+              prefixIcon: const Icon(Icons.currency_rupee, color: Colors.blueGrey),
             ),
           ),
           const SizedBox(height: 12),
@@ -264,8 +287,142 @@ class _RecorderState extends State<Recorder> {
               ),
             ),
           ),
+
+          SizedBox(height: 12,),
+          Container(
+            margin: EdgeInsets.symmetric(vertical: 12 ,horizontal: 10),
+            child: Column(
+
+              crossAxisAlignment: CrossAxisAlignment.center,
+
+              children: [
+                Container(
+                  height: 60,
+                  width: 120,
+                  child: ElevatedButton(onPressed: (){},
+                    style:  ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      backgroundColor: Colors.blue,
+
+
+                    ),
+                    child: Text("Add" , style: TextStyle(color: Colors.white , fontWeight: FontWeight.bold , fontSize: 22),) ,
+                  ),
+                )
+              ],
+            ),
+          )
+
         ],
       ),
     );
   }
+
+  Widget incomePage() {
+    return Container(
+      child: Column(
+        children: [
+          SizedBox(height: 12,),
+          TextField(
+            decoration: InputDecoration(
+              labelText: "Source",
+              hintText: "Enter Income Source",
+              labelStyle: const TextStyle(color: Colors.blueGrey, fontWeight: FontWeight.w600),
+              hintStyle: const TextStyle(color: Colors.grey),
+              filled: true,
+              fillColor: Colors.grey[100],
+              prefixIcon: const Icon(Icons.business_center, color: Colors.blueGrey),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueGrey, width: 1.5),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueGrey, width: 1.5),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
+              ),
+            ),
+          ),
+          SizedBox(height: 12,),
+          TextField(
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: "Income",
+              hintText: "Enter Amount",
+              labelStyle: const TextStyle(color: Colors.blueGrey, fontWeight: FontWeight.w600),
+              hintStyle: const TextStyle(color: Colors.grey),
+              filled: true,
+              fillColor: Colors.grey[100],
+              prefixIcon: const Icon(Icons.currency_rupee, color: Colors.blueGrey),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueGrey, width: 1.5),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.blueGrey, width: 1.5),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Colors.green, width: 2),
+              ),
+            ),
+          ),
+          SizedBox(height: 20,),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.calendar_today, color: Colors.blueGrey),
+              SizedBox(width: 8,),
+              Text(
+                "${_IselectDate.day} - ${_IselectDate.month} - ${_IselectDate.year}",
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
+              ),
+              SizedBox(width: 12,),
+              ElevatedButton(onPressed: (){
+               _iPickedDate(context);
+              },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.grey ,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)
+                    ),
+
+                  ),
+                  child: Text("Pick Date" , style: TextStyle(color: Colors.white , fontWeight: FontWeight.bold),))
+
+
+    ]),
+              SizedBox(height: 26,),
+              Container(
+                width: 90,
+                height: 60,
+                margin: EdgeInsets.symmetric(horizontal: 10 , vertical: 12),
+
+                child: ElevatedButton(
+                  onPressed: () {
+
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    elevation: 3,
+                  ),
+                  child: const Text("Add", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+
+      ),
+    );
+  }
+
 }
