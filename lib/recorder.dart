@@ -1,4 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:expense_tracker_app/Home.dart';
+import 'package:expense_tracker_app/Services/model.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:expense_tracker_app/Services/db.dart';
 
 class Recorder extends StatefulWidget {
   const Recorder({super.key});
@@ -11,10 +16,16 @@ class _RecorderState extends State<Recorder> {
   int _selectedIndex = 1; // 0 = none, 1 = expense, 2 = income
   DateTime _selectedDate = DateTime.now();
   DateTime _IselectDate = DateTime.now();
-  final List<String> _catergories = ["Food", "Travel", "Bills", "Shopping", "Other"];
-  String _selectedCategory = "Food";
-  final List<String> _payCate = ["cash", "Online Payment", "Card", "cheque"];
-  String _PaySelecCat = "cash";
+  final List<String> _catergories = ["Select Category", "Food", "Travel", "Bills", "Shopping", "Other"];
+  String? _selectedCategory;
+  final List<String> _payCate = ["Select Payment" , "cash", "Online Payment", "Card", "cheque"];
+  String? _PaySelecCat;
+  String? type1;
+  String? type2;
+
+  var nameC = new TextEditingController();
+  var priceC = new TextEditingController();
+
 
   Future<void> _pickdate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -42,6 +53,12 @@ class _RecorderState extends State<Recorder> {
   }
 
   @override
+  void dispose() {
+    nameC.dispose();
+    priceC.dispose();
+    super.dispose();
+  }
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -156,6 +173,7 @@ class _RecorderState extends State<Recorder> {
       child: Column(
         children: [
           TextField(
+            controller: nameC,
             decoration: InputDecoration(
               hintText: "Name of the Thing Which you buy",
               labelText: "Name",
@@ -180,6 +198,7 @@ class _RecorderState extends State<Recorder> {
           ),
           const SizedBox(height: 12),
           TextField(
+            controller: priceC,
             decoration: InputDecoration(
               hintText: "Price",
               labelText: "Price",
@@ -252,12 +271,14 @@ class _RecorderState extends State<Recorder> {
                 onChanged: (String? newValue) {
                   setState(() {
                     _selectedCategory = newValue!;
+                    type1 =  newValue == "Select Category" ? null : newValue;
                   });
                 },
               ),
             ),
           ),
           const SizedBox(height: 12),
+
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Container(
@@ -282,6 +303,7 @@ class _RecorderState extends State<Recorder> {
                 onChanged: (String? newValued) {
                   setState(() {
                     _PaySelecCat = newValued!;
+                    type2 = newValued == "Select Payment" ? null : newValued;
                   });
                 },
               ),
@@ -299,7 +321,30 @@ class _RecorderState extends State<Recorder> {
                 Container(
                   height: 60,
                   width: 120,
-                  child: ElevatedButton(onPressed: (){},
+                  child: ElevatedButton(onPressed: () async{
+                    String namec = nameC.text.trim();
+                    int? pricec = int.tryParse(priceC.text.trim());
+                    String date = (_selectedDate).toIso8601String();
+                    String typ1 = type1.toString();
+                    String typ2 = type2.toString();
+
+                    try{
+                      if(namec.isEmpty || pricec.toString().isEmpty || date.isEmpty || typ1.isEmpty || typ2.isEmpty){
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enter all the fields !!")));
+
+
+                      }else{
+                        await FireDB().addExpense(track(uid: DateTime.now() , name: namec, price: pricec , date: _selectedDate , typeCat: typ1, TypeCat2: typ2), context);
+
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => Home()));
+                      }
+
+
+                    }catch(e){
+                      print(e);
+                    }
+
+                  },
                     style:  ElevatedButton.styleFrom(
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
