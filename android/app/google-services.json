@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "400522822606",
+    "project_id": "notesapp-clone",
+    "storage_bucket": "notesapp-clone.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:400522822606:android:2095ffd8149bfbc774e19f",
+        "android_client_info": {
+          "package_name": "com.example.expense_tracker_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB28YuJmJ-qHslzd_oAIJHjB7hCWZ9lp8U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:400522822606:android:45628cd4417552d574e19f",
+        "android_client_info": {
+          "package_name": "com.example.googlekeepnotesapps_clone_2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB28YuJmJ-qHslzd_oAIJHjB7hCWZ9lp8U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

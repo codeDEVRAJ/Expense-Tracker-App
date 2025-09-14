@@ -1,8 +1,14 @@
 import 'package:expense_tracker_app/Home.dart';
 import 'package:expense_tracker_app/Register.dart';
+import 'package:expense_tracker_app/firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-void main() {
+Future<void> main() async{
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform
+  );
   runApp(const MyApp());
 }
 
