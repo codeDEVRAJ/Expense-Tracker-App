@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:expense_tracker_app/Home.dart';
 import 'package:expense_tracker_app/Services/model.dart';
+import 'package:expense_tracker_app/Services/model2.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:expense_tracker_app/Services/db.dart';
@@ -25,6 +26,9 @@ class _RecorderState extends State<Recorder> {
 
   var nameC = new TextEditingController();
   var priceC = new TextEditingController();
+
+  var SourceC = new TextEditingController();
+  var InComeC = new TextEditingController();
 
 
   Future<void> _pickdate(BuildContext context) async {
@@ -371,6 +375,7 @@ class _RecorderState extends State<Recorder> {
         children: [
           SizedBox(height: 12,),
           TextField(
+            controller: SourceC,
             decoration: InputDecoration(
               labelText: "Source",
               hintText: "Enter Income Source",
@@ -395,6 +400,7 @@ class _RecorderState extends State<Recorder> {
           ),
           SizedBox(height: 12,),
           TextField(
+            controller: InComeC,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: "Income",
@@ -450,7 +456,28 @@ class _RecorderState extends State<Recorder> {
                 margin: EdgeInsets.symmetric(horizontal: 10 , vertical: 12),
 
                 child: ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    String sourC = SourceC.text.trim();
+                    String inComC = InComeC.text.trim();
+                    String Date2 = (_IselectDate).toIso8601String();
+                    try{
+                      if(sourC.isEmpty || inComC.isEmpty || Date2.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Fill all the field")));
+                      }else{
+                        await FireDB().addIncome(income(
+                          uid2: DateTime.now(),
+                            source: sourC,
+                            inCome: inComC,
+                            date2: _IselectDate
+                        ),
+                            context);
+                        Navigator.pop(context);
+                      }
+
+                    }catch(e){
+                      print(e);
+                    }
+
 
                   },
                   style: ElevatedButton.styleFrom(
