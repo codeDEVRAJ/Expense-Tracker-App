@@ -1,0 +1,7 @@
+Income
+└── docId1 { amount: 2000, date: ... }
+└── docId2 { amount: 1500, date: ... }
+
+Expense
+└── docId1 { amount: 500, category: "Food", date: ... }
+└── docId2 { amount: 300, category: "Travel", date: ... }

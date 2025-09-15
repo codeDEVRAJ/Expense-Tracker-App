@@ -328,14 +328,16 @@ class _RecorderState extends State<Recorder> {
                   child: ElevatedButton(onPressed: () async{
                     String namec = nameC.text.trim();
                     int? pricec = int.tryParse(priceC.text.trim());
+                    if(pricec == null){
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("please enter a valid number for the income")));
+                    }
                     String date = (_selectedDate).toIso8601String();
                     String typ1 = type1.toString();
                     String typ2 = type2.toString();
 
                     try{
-                      if(namec.isEmpty || pricec.toString().isEmpty || date.isEmpty || typ1.isEmpty || typ2.isEmpty){
+                      if(namec.isEmpty || pricec == null || date.isEmpty || typ1.isEmpty || typ2.isEmpty){
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enter all the fields !!")));
-
 
                       }else{
                         await FireDB().addExpense(track(uid: DateTime.now() , name: namec, price: pricec , date: _selectedDate , typeCat: typ1, TypeCat2: typ2), context);
@@ -458,10 +460,15 @@ class _RecorderState extends State<Recorder> {
                 child: ElevatedButton(
                   onPressed: () async {
                     String sourC = SourceC.text.trim();
-                    String inComC = InComeC.text.trim();
+
+                      int? inComC = int.tryParse(InComeC.text.trim());
+                      if(inComC == null){
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Please enter a valid number for income")));
+                      }
+
                     String Date2 = (_IselectDate).toIso8601String();
                     try{
-                      if(sourC.isEmpty || inComC.isEmpty || Date2.isEmpty) {
+                      if(sourC.isEmpty || inComC == null || Date2.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Fill all the field")));
                       }else{
                         await FireDB().addIncome(income(
@@ -471,7 +478,7 @@ class _RecorderState extends State<Recorder> {
                             date2: _IselectDate
                         ),
                             context);
-                        Navigator.pop(context);
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => Home()));
                       }
 
                     }catch(e){

@@ -10,7 +10,7 @@ class IcnName{
 class income{
 late final DateTime? uid2;
 late final String? source;
-late final String? inCome;
+late final int? inCome;
 late final DateTime? date2;
 
 
@@ -25,7 +25,7 @@ static income fromJson(Map<String , Object?> json){
   return income(
    uid2:  json[IcnName.uid2] as DateTime?,
     source: json[IcnName.source] as String?,
-    inCome: json[IcnName.inCome] as String?,
+    inCome: json[IcnName.inCome] as int?,
     date2:  json[IcnName.date2] as DateTime,
 
   );

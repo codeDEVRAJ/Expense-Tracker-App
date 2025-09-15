@@ -36,5 +36,44 @@ class FireDB {
     }
 
   }
+
+
+  Future<List<track>?> ReadAllExpense() async{
+    FirebaseFirestore db =  FirebaseFirestore.instance;
+   QuerySnapshot snapshot = await db.collection("Expense").get();
+   return snapshot.docs.map((doc) {
+     return track.fromJson(doc.data() as  Map<String ,dynamic>);
+   }).toList();
+  }
+  
+  Future<List<income>?> readAllIcnome() async{
+    FirebaseFirestore db = FirebaseFirestore.instance;
+    QuerySnapshot snapshot = await db.collection("incomE").get();
+    return snapshot.docs.map((doc) {
+      return income.fromJson(doc.data() as Map<String , dynamic>);
+    }).toList();
+  }
+
+
+  Future<int?> getTotalExpense() async{
+    FirebaseFirestore db = FirebaseFirestore.instance;
+    QuerySnapshot snapshot = await db.collection("Expense").get();
+    int total = 0 ;
+    for(var doc in snapshot.docs){
+      total += (doc["price"] as int);
+
+    }
+    return total;
+  }
+
+  Future<int?> getTotalIncome() async{
+    FirebaseFirestore db = FirebaseFirestore.instance;
+    QuerySnapshot snapshot = await db.collection("incomE").get();
+    int totalI = 0;
+    for(var doc in snapshot.docs) {
+      totalI += (doc["inCome"]! as int);
+    }
+    return totalI;
+  }
 }
 
