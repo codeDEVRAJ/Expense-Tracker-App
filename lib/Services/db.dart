@@ -75,5 +75,55 @@ class FireDB {
     }
     return totalI;
   }
+  Future<Map<String, int>?> getMonthExp() async {
+    FirebaseFirestore db = FirebaseFirestore.instance;
+    QuerySnapshot snapshot = await db.collection("Expense").get();
+    DateTime now = DateTime.now();
+    int currentMonth = now.month;
+    int currentYear = now.year;
+    Map<String, int> monthExp = {};
+
+    for (var doc in snapshot.docs) {
+      var data = doc.data() as Map<String, dynamic>;
+
+      // Debug: Print the document data to see what's actually there
+      print("Document data: $data");
+
+      String category = data['typeCat'] ?? "Uncategorized";
+      int amount = data['price'] ?? 0; // Make sure this matches your field name
+
+      // Handle date parsing
+      DateTime date;
+      try {
+        if (data['date'] is Timestamp) {
+          date = (data['date'] as Timestamp).toDate();
+        } else if (data['date'] is String) {
+          date = DateTime.parse(data['date'] as String);
+        } else {
+          continue; // skip if invalid date format
+        }
+      } catch (e) {
+        print("Error parsing date: $e");
+        continue; // skip this document if date parsing fails
+      }
+
+      // Check if this expense is from the current month and year
+      if (date.month == currentMonth && date.year == currentYear) {
+        if (monthExp.containsKey(category)) {
+          monthExp[category] = monthExp[category]! + amount;
+        } else {
+          monthExp[category] = amount;
+        }
+
+        // Debug: Print what we're adding
+        print("Adding $category: $amount (Date: ${date.toString()})");
+      }
+    }
+
+    // Debug: Print the final result
+    print("Monthly expenses result: $monthExp");
+
+    return monthExp;
+  }
 }
 

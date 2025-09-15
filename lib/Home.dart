@@ -13,6 +13,7 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
+List<String> datas = [];
   int totalIncome = 0;
   int totalExpense = 0;
   int balance = 0;
@@ -29,11 +30,28 @@ class _HomeState extends State<Home> {
 
 
   }
-  @override
-  void initState() {
-    super.initState();
-    loadIncome();
-  }
+
+Future<void> LoadMonthExp() async {
+  Map<String, int>? dats = await FireDB().getMonthExp();
+  setState(() {
+    datas.clear();
+    if (dats != null) {
+      print("Received monthly data: $dats"); // Debug print
+      dats.forEach((key, value) {
+        datas.add("$key : ₹$value");
+      });
+    } else {
+      print("No monthly data received"); // Debug print
+    }
+  });
+}
+
+@override
+void initState() {
+  super.initState();
+  loadIncome();
+  LoadMonthExp();
+}
 
 
   @override
@@ -41,7 +59,11 @@ class _HomeState extends State<Home> {
     return Scaffold(
       body: SingleChildScrollView(
         child: RefreshIndicator(
-          onRefresh: loadIncome,
+          onRefresh: () async {
+            await loadIncome();
+            await LoadMonthExp();
+          },
+
           child: Container(
 
             width: MediaQuery.of(context).size.width,
@@ -209,44 +231,30 @@ class _HomeState extends State<Home> {
                           const SizedBox(height: 12),
 
                           // Expense list (later replace with ListView.builder)
-                          Row(
-                            children: const [
-                              Icon(Icons.local_drink, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text("Milk : ₹400",
-                                  style: TextStyle(color: Colors.white, fontSize: 18)),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
+                          SizedBox(
+                            height: 150, // limit height so it doesn’t overflow
+                            child: ListView.builder(
+                              itemCount: datas.length,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                return Container(
+                                  margin: const EdgeInsets.symmetric(vertical: 4),
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    datas[index],
 
-                          Row(
-                            children: const [
-                              Icon(Icons.restaurant, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text("Food : ₹1200",
-                                  style: TextStyle(color: Colors.white, fontSize: 18)),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
+                                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                                  ),
+                                );
+                              },
+                            ),
+                          )
 
-                          Row(
-                            children: const [
-                              Icon(Icons.directions_bus, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text("Travel : ₹600",
-                                  style: TextStyle(color: Colors.white, fontSize: 18)),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-
-                          Row(
-                            children: const [
-                              Icon(Icons.phone_android, color: Colors.white),
-                              SizedBox(width: 8),
-                              Text("Recharge : ₹300",
-                                  style: TextStyle(color: Colors.white, fontSize: 18)),
-                            ],
-                          ),
                         ],
                       ),
                     ),
