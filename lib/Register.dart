@@ -1,4 +1,5 @@
 import 'package:expense_tracker_app/login.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class Register extends StatefulWidget {
@@ -9,6 +10,9 @@ class Register extends StatefulWidget {
 }
 
 class _RegisterState extends State<Register> {
+  var email = TextEditingController();
+  var pass = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -31,7 +35,7 @@ class _RegisterState extends State<Register> {
             ),
             margin: const EdgeInsets.symmetric(horizontal: 25),
             child: Container(
-              height: 400, // 🔹 Control card height
+              height: 400,
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
@@ -46,43 +50,76 @@ class _RegisterState extends State<Register> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   TextField(
+                    controller: email,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      labelText: "Enter Name",
+                      labelText: "Enter Email", // Fixed label
                     ),
+                    keyboardType: TextInputType.emailAddress, // Better input type
                   ),
                   const SizedBox(height: 25),
                   TextField(
+                    controller: pass,
                     obscureText: true,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      labelText: "Enter a Password",
+                      labelText: "Enter Password",
                     ),
                   ),
                   const SizedBox(height: 25),
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () async {
+                      try {
+                        String emails = email.text.trim();
+                        String passs = pass.text.trim();
+                        if (emails.isEmpty || passs.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Fill all the Fields")), // Fixed typo
+                          );
+                          return;
+                        }
+                        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+                          email: emails,
+                          password: passs,
+                        );
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("Registered successfully")),
+                        );
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (context) => const Login()),
+                        );
+                      } catch (e) {
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("Error: $e")),
+                        );
+                      }
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 40, vertical: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
                     ),
                     child: const Text("Register"),
                   ),
                   const SizedBox(height: 20),
                   InkWell(
-                    onTap: (){
-                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Login()));
+                    onTap: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => const Login()),
+                      );
                     },
                     child: const Text(
-                      "Already have an account?",
+                      "Already have an account? Click Here",
                       style: TextStyle(color: Colors.black87),
                     ),
                   ),

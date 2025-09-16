@@ -37,7 +37,7 @@ dependencies:
   google_sign_in: # Locked to this specific version
   firebase_auth:  # Locked to compatible version
   firebase_core:
-  cloud_firestore: # Locked to compatible version
+  cloud_firestore:
   shared_preferences:
   sign_in_button:
   google_sign_in_all_platforms:
@@ -48,6 +48,12 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.10.0
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.jpg"
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

@@ -1,9 +1,8 @@
-import 'dart:math';
-
+import 'package:expense_tracker_app/login.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
 import 'Services/db.dart';
-import '';
+
 class Profile extends StatefulWidget {
   const Profile({super.key});
 
@@ -11,29 +10,54 @@ class Profile extends StatefulWidget {
   State<Profile> createState() => _ProfileState();
 }
 
-
 class _ProfileState extends State<Profile> {
   int totalIncome = 0;
   int totalExpense = 0;
   int balance = 0;
+  String? userEmail; // Store the user's email
+
   Future<void> loadIncome() async {
     int? exp = await FireDB().getTotalExpense();
     int? inc = await FireDB().getTotalIncome();
+    if (!mounted) return; // Prevent setState if widget is unmounted
     setState(() {
       totalExpense = exp ?? 0;
       totalIncome = inc ?? 0;
-      balance = (inc ?? 0) - ( exp ?? 0) ;
-
+      balance = (inc ?? 0) - (exp ?? 0);
     });
-
-
   }
+
+  // Fetch user email
+  Future<void> loadUserData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (!mounted) return; // Prevent setState if widget is unmounted
+    setState(() {
+      userEmail = user?.email ?? "No email found"; // Fallback if email is null
+    });
+  }
+
+
+  Future<void> signOut() async{
+    try{
+      await FirebaseAuth.instance.signOut();
+      if(!mounted) return;
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Login()));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("LogOut Succesfully")));
+    }catch(e){
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error signing out: $e")),
+      );
+    }
+  }
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     loadIncome();
+    loadUserData(); // Load email on init
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -73,25 +97,15 @@ class _ProfileState extends State<Profile> {
                 child: Icon(Icons.person_3_sharp, color: Colors.white, size: 60),
               ),
 
-              const SizedBox(height: 20),
-
-              // Name
-              const Text(
-                "Devraj Honmane",
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
 
               const SizedBox(height: 8),
 
-              // Email
-              const Text(
-                "devraj@example.com",
-                style: TextStyle(
-                  fontSize: 16,
+              // Email (dynamic)
+              Text(
+                userEmail ?? "Loading email...", // Show loading until email is fetched
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
                   color: Colors.black54,
                 ),
               ),
@@ -121,19 +135,21 @@ class _ProfileState extends State<Profile> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Total Expenses: ₹ $totalExpense",
+                          "Total Expenses: ₹$totalExpense",
                           style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20),
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          "Total Income: ₹ $totalIncome",
+                          "Total Income: ₹$totalIncome",
                           style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20),
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                          ),
                         ),
                       ],
                     ),
@@ -149,11 +165,15 @@ class _ProfileState extends State<Profile> {
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.edit, color: Colors.white),
-                    label: const Text("Edit Profile"),
+                    onPressed: () {
+                    setState(() {
+                      signOut();
+                    });
+                    },
+                    icon: const Icon(Icons.logout_outlined, color: Colors.white),
+                    label: const Text("Log Out" , style: TextStyle(color: Colors.white),),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blueGrey,
+                      backgroundColor: Colors.black54,
                       padding: const EdgeInsets.symmetric(vertical: 15),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),

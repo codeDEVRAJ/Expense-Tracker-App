@@ -3,6 +3,7 @@ import 'package:expense_tracker_app/Register.dart';
 import 'package:expense_tracker_app/Services/db.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
 class Login extends StatefulWidget {
   const Login({super.key});
 
@@ -13,9 +14,10 @@ class Login extends StatefulWidget {
 class _LoginState extends State<Login> {
   var email = TextEditingController();
   var pass = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
-    return  Scaffold(
+    return Scaffold(
       body: Container(
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
@@ -35,7 +37,7 @@ class _LoginState extends State<Login> {
             ),
             margin: const EdgeInsets.symmetric(horizontal: 25),
             child: Container(
-              height: 400, // 🔹 Control card height
+              height: 400,
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
@@ -55,8 +57,9 @@ class _LoginState extends State<Login> {
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      labelText: "Enter Name",
+                      labelText: "Enter Email", // Fixed label
                     ),
+                    keyboardType: TextInputType.emailAddress, // Added
                   ),
                   const SizedBox(height: 25),
                   TextField(
@@ -66,48 +69,56 @@ class _LoginState extends State<Login> {
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      labelText: "Enter a Password",
+                      labelText: "Enter Password",
                     ),
                   ),
                   const SizedBox(height: 25),
                   ElevatedButton(
-                    onPressed: () async{
-                      try{
+                    onPressed: () async {
+                      try {
                         String emails = email.text.trim();
                         String passs = pass.text.trim();
-                        if(emails.isEmpty || passs.isNotEmpty){
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Fill all the Fields")));
+                        if (emails.isEmpty || passs.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Fill all the Fields")),
+                          );
                           return;
-                        }else{
-                          await FirebaseAuth.instance.signInWithEmailAndPassword(email: emails, password: passs);
-                          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home()));
-                          await FireDB().getRecentTransactions();
                         }
-                      }catch(e){
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e as String)));
+                        await FirebaseAuth.instance.signInWithEmailAndPassword(
+                          email: emails,
+                          password: passs,
+                        );
+                        if (!mounted) return;
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (context) => const Home()),
+                        );
+                      } catch (e) {
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("Error: $e")),
+                        );
                       }
-
-
-
-                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home()));
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 40, vertical: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
                     ),
                     child: const Text("Login"),
                   ),
                   const SizedBox(height: 20),
                   InkWell(
-                    onTap: (){
-                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Register()));
+                    onTap: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => const Register()),
+                      );
                     },
                     child: const Text(
-                      "Didn't have an account? , Click Here",
+                      "Don't have an account? Click Here",
                       style: TextStyle(color: Colors.black87),
                     ),
                   ),
