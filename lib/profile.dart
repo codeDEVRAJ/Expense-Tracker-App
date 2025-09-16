@@ -1,5 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
+import 'Services/db.dart';
+import '';
 class Profile extends StatefulWidget {
   const Profile({super.key});
 
@@ -7,7 +11,29 @@ class Profile extends StatefulWidget {
   State<Profile> createState() => _ProfileState();
 }
 
+
 class _ProfileState extends State<Profile> {
+  int totalIncome = 0;
+  int totalExpense = 0;
+  int balance = 0;
+  Future<void> loadIncome() async {
+    int? exp = await FireDB().getTotalExpense();
+    int? inc = await FireDB().getTotalIncome();
+    setState(() {
+      totalExpense = exp ?? 0;
+      totalIncome = inc ?? 0;
+      balance = (inc ?? 0) - ( exp ?? 0) ;
+
+    });
+
+
+  }
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    loadIncome();
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,18 +119,18 @@ class _ProfileState extends State<Profile> {
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text(
-                          "Total Expenses: ₹ 12,000",
-                          style: TextStyle(
+                          "Total Expenses: ₹ $totalExpense",
+                          style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
                               fontSize: 20),
                         ),
-                        SizedBox(height: 10),
+                        const SizedBox(height: 10),
                         Text(
-                          "Total Income: ₹ 12,000",
-                          style: TextStyle(
+                          "Total Income: ₹ $totalIncome",
+                          style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
                               fontSize: 20),

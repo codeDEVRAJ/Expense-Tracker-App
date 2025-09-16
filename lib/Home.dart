@@ -22,9 +22,9 @@ List<String> datas = [];
  int? exp = await FireDB().getTotalExpense();
  int? inc = await FireDB().getTotalIncome();
  setState(() {
-   totalExpense = exp!;
-   totalIncome = inc!;
-   balance = inc - exp;
+   totalExpense = exp ?? 0;
+   totalIncome = inc ?? 0;
+   balance = (inc ?? 0) - ( exp ?? 0) ;
 
  });
 
@@ -46,11 +46,23 @@ Future<void> LoadMonthExp() async {
   });
 }
 
+List<Map<String , dynamic>> transactionList = [];
+Future<void> getReacentTrans() async{
+    List<Map<String, dynamic>> trans = await FireDB().getRecentTransactions();
+    setState(() {
+      transactionList.clear();
+      if(trans.isNotEmpty){
+          transactionList.addAll(trans);
+      }
+    });
+}
+
 @override
 void initState() {
   super.initState();
   loadIncome();
   LoadMonthExp();
+  getReacentTrans();
 }
 
 
@@ -87,7 +99,8 @@ void initState() {
                     },
                     child: const CircleAvatar(
                       radius: 30,
-                      backgroundColor: Colors.blueGrey,
+                      backgroundColor: Colors.black54,
+                      child: Icon(Icons.person_4, color: Colors.white ,),
                     ),
                   ),
                 ),
@@ -130,7 +143,7 @@ void initState() {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  "₹ $balance",
+                                 balance >=0 ? "₹ $balance" : "Exceed",
                                   style: const TextStyle(
                                     color: Colors.black,
                                     fontSize: 24,
@@ -231,8 +244,7 @@ void initState() {
                           const SizedBox(height: 12),
 
                           // Expense list (later replace with ListView.builder)
-                          SizedBox(
-                            height: 150, // limit height so it doesn’t overflow
+                          SizedBox(// limit height so it doesn’t overflow
                             child: ListView.builder(
                               itemCount: datas.length,
                               shrinkWrap: true,
@@ -265,16 +277,16 @@ void initState() {
 
 
                   child: ListView.builder(
-                    itemCount: 5,
+                    itemCount: transactionList.length,
                       physics: NeverScrollableScrollPhysics(),
                       shrinkWrap: true,
                       padding: EdgeInsets.all(16),
                       itemBuilder: (context , index){
+                        var t = transactionList[index];
                       return Container(
                         margin: EdgeInsets.symmetric(horizontal: 12 , vertical: 10),
                         padding: EdgeInsets.all(16),
                         width: MediaQuery.of(context).size.width,
-                        height: 120,
                         decoration: BoxDecoration(
 
                           borderRadius: BorderRadius.circular(12),
@@ -295,9 +307,22 @@ void initState() {
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text("Milk" , style: TextStyle(color: Colors.black , fontWeight: FontWeight.bold , fontSize: 22),)
+                            Text("${t["name"]}" , style: TextStyle(color: Colors.black , fontWeight: FontWeight.bold , fontSize: 22),),
+                            SizedBox(height: 6,),
+                            Row(
+                              children: [
+                                Text("${t["category"]}" , style: TextStyle(color: Colors.white , fontSize: 18 , fontWeight: FontWeight.bold),),
+                                SizedBox(width: 20,),
+                                Text(" ₹ ${t["price"]}" , style: TextStyle(color: Colors.white , fontWeight: FontWeight.bold , fontSize: 18),),
+                              ],
+                            ),
+                            SizedBox(height: 6,),
+                            Text("${t["method"]}" , style: TextStyle(color: Colors.black54 , fontSize: 18 , fontWeight: FontWeight.bold), ),
+                            SizedBox(height: 6,),
+                            Text("${t["date"].day} - ${t["date"].month} - ${t["date"].year}" , style: TextStyle(color: Colors.black54 , fontSize: 18 , fontWeight: FontWeight.bold), ),
+
+
                           ],
                         ),
                       );

@@ -18,9 +18,9 @@ class _RecorderState extends State<Recorder> {
   DateTime _selectedDate = DateTime.now();
   DateTime _IselectDate = DateTime.now();
   final List<String> _catergories = ["Select Category", "Food", "Travel", "Bills", "Shopping", "Other"];
-  String? _selectedCategory;
+  String? _selectedCategory = "Select Category";
   final List<String> _payCate = ["Select Payment" , "cash", "Online Payment", "Card", "cheque"];
-  String? _PaySelecCat;
+  String? _PaySelecCat = "Select Payment";
   String? type1;
   String? type2;
 

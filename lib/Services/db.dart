@@ -125,5 +125,31 @@ class FireDB {
 
     return monthExp;
   }
+  Future<List<Map<String, dynamic>>> getRecentTransactions() async {
+    FirebaseFirestore db = FirebaseFirestore.instance;
+
+    // 🔥 Query Firestore, order by date (descending), take top 5
+    QuerySnapshot snapshot = await db
+        .collection("Expense")
+        .orderBy("date", descending: true)
+        .limit(5)
+        .get();
+
+    // Convert to a list of Maps
+    List<Map<String, dynamic>> recentTrans = snapshot.docs.map((doc) {
+      var data = doc.data() as Map<String, dynamic>;
+      return {
+        "name": data['name'] ?? 'No Name',
+        "category": data['typeCat'] ?? 'Unknown',
+        "method": data['TypeCat2'] ?? 'N/A',
+        "price": data['price'] ?? 0,
+        "date": data['date'] is Timestamp
+            ? (data['date'] as Timestamp).toDate()
+            : DateTime.tryParse(data['date'].toString()),
+      };
+    }).toList();
+
+    return recentTrans;
+  }
 }
 
