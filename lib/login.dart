@@ -1,5 +1,7 @@
 import 'package:expense_tracker_app/Home.dart';
 import 'package:expense_tracker_app/Register.dart';
+import 'package:expense_tracker_app/Services/db.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -9,6 +11,8 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
+  var email = TextEditingController();
+  var pass = TextEditingController();
   @override
   Widget build(BuildContext context) {
     return  Scaffold(
@@ -46,6 +50,7 @@ class _LoginState extends State<Login> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   TextField(
+                    controller: email,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -55,6 +60,7 @@ class _LoginState extends State<Login> {
                   ),
                   const SizedBox(height: 25),
                   TextField(
+                    controller: pass,
                     obscureText: true,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(
@@ -65,7 +71,24 @@ class _LoginState extends State<Login> {
                   ),
                   const SizedBox(height: 25),
                   ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async{
+                      try{
+                        String emails = email.text.trim();
+                        String passs = pass.text.trim();
+                        if(emails.isEmpty || passs.isNotEmpty){
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Fill all the Fields")));
+                          return;
+                        }else{
+                          await FirebaseAuth.instance.signInWithEmailAndPassword(email: emails, password: passs);
+                          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home()));
+                          await FireDB().getRecentTransactions();
+                        }
+                      }catch(e){
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e as String)));
+                      }
+
+
+
                       Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Home()));
                     },
                     style: ElevatedButton.styleFrom(
